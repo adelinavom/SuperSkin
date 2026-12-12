@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SuperSkin- ProductInventory</title>
+        <meta name="viewport" content="width=device-width, intitial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <h1>Product Inventory</h1>
+
+        <nav>
+            <a href="/index">Home</a>
+            <a href="/addProduct">Add Products</a>  
+            <a href="/analytics">Analytics Dashboard</a>
+        </nav>
+        
+        <main>
+
+            <h2>
+            Manage Products
+            </h2>
+
+            <p>
+            View, search , update and delete skincare products.
+            </p>
+
+            <!--displaying the total number of products-->
+            <p id="productCount"></p>
+
+            <!--product the inventory table-->
+            <div class="table-container">
+                <table id="productTable">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Price (Euro)</th>
+                            <th>Quantity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody"></tbody>
+
+
+                </table>
+            </div>
+
+            <!--Editing Product section-->
+            <div id="editSection" style="display: none;">
+                <h2>Edit Product</h2>
+                <form id="editForm">
+                    <label for="editProductID">Product ID: </label>
+                    <input type="text" id="editProductID" readonly>
+                    <br><br>
+
+                    <label for="editProductName">Product Name: </label>
+                    <input type="text" id="editName" required><br><br>
+
+                    <label for="editCategory"> Category: </label>
+                    <select id="editCategory" required>
+                    <option value="Face Care">Face Care</option>
+                    <option value="Makeup">Makeup  </option>
+                    <option value="Beauty Care">Beauty Care</option>
+                    </select>
+                    <br><br>
+
+                    <label for="editDescription">Description: </label>
+                    <textarea id="editDescription" required></textarea>
+                    <br><br>
+
+                    <label for="editPrice">Price (Euro): </label> 
+                    <input type ="number" 
+                    id="editPrice" min="0" 
+                    step="0.01" required><br><br>
+
+                    <label for="editQuantity">Quantity: </label>
+                    <input type ="number" id="editQuantity" min="0" step="1" required><br><br>
+                    <button type="submit">Save Changes</button>
+                    <button type="button" onclick="cancelEdit()">Cancel</button>
+                </form>
+            </div>
+
+            <p id="updateMessage"></p>
+        
+            <!-- the display loading or error messages-->
+            <p id="message"></p>
+
+        </main>
+
+        <script> //retrieveing products using ajax code 
+
+            function loadProducts(){
+        
+                const xhttp = new XMLHttpRequest();
+                xhttp.onreadystatechange = function(){
+                    if (this.readyState == 4){
+                        if (this.status == 200){
+                            const products = JSON.parse(this.responseText);// converts jsonnresponse returned by server
+                            displayProducts(products);
+                        }else{
+                            document.getElementById("message").textContent = "Error retrieving products.";
+
+                        }
+                    }
+                };
+
+                xhttp.open("GET", "/api/products", true);
+                xhttp.send();
+
+            }
+
+            //displaying the products in the inventory table using DOM manipulation
+
+            function displayProducts(products){
+                const tableBody = document.getElementById("productTableBody");
+
+                //clearing the existing table rows
+                tableBody.textContent = "";
+
+                //loop through all products
+                for (let i= 0; i < products.length; i++){
+                    const product = products[i];
+                    const row = document.createElement("tr");
+
+                    //product ID
+                    const idCell = document.createElement("td");
+                    idCell.textContent= product.productID;
+                    row.appendChild(idCell);
+
+                    //product name
+                    const nameCell = document.createElement("td");
+                    nameCell.textContent= product.name;
+                    row.appendChild(nameCell);
+
+                    //category
+                    const categoryCell = document.createElement("td");
+                    categoryCell.textContent= product.category;
+                    row.appendChild(categoryCell);
+
+                    //description
+                    const descriptionCell = document.createElement("td");
+                    descriptionCell.textContent= product.description;
+                    row.appendChild(descriptionCell);
+
+                    //price
+                    const priceCell = document.createElement("td");
+                    priceCell.textContent= product.price.toFixed(2);
+                    row.appendChild(priceCell);
+
+                    //quantity
+                    const quantityCell = document.createElement("td");
+                    quantityCell.textContent= product.quantity;
+                    row.appendChild(quantityCell);
+
+                    //action cell
+                    const actionCell =document.createElement("td");
+
+                    //edit button
+                    const editButton = document.createElement("button");
+                    editButton.textContent="Edit";
+                    editButton.className="edit-button";
+                    editButton.onclick=function(){
+                        editProduct(product);
+                    };
+                    actionCell.appendChild(editButton);
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent ="Delete";
+                    deleteButton.className="delete-button";//for css button styling
+                    deleteButton.onclick = function(){
+                        deleteProduct(product.productID);
+                    };
+                    actionCell.appendChild(deleteButton);
+                    row.appendChild(actionCell);
+
+                    //add the completed row to the table
+                    tableBody.appendChild(row);
+
+                }
+
+                //displaying total number of products
+                document.getElementById("productCount").textContent = "Total products: " + products.length;
+
+                document.getElementById("message").textContent ="";
+            }
+        
+            //loading products when the page opens
+            loadProducts();
+
+            //display the selected input in the editing form
+            function editProduct(product){
+                document.getElementById("editProductID").value=
+                product.productID;
+
+                document.getElementById("editName").value=
+                product.name;
+
+                document.getElementById("editCategory").value=
+                product.category;
+
+                document.getElementById("editDescription").value=
+                product.description;
+
+                document.getElementById("editPrice").value=
+                product.price;
+
+                document.getElementById("editQuantity").value=
+                product.quantity;
+
+                //make the editing form visible
+                document.getElementById("editSection").style.display="block";
+
+                document.getElementById("updateMessage").textContent ="";
+            }
+            //cancel product editing
+            function cancelEdit(){
+                document.getElementById("editSection").style.display= "none";
+                document.getElementById("editForm").reset();
+                document.getElementById("updateMessage").textContent = "";
+            }
+
+            //submit update product information
+            document.getElementById("editForm").onsubmit = function(event){
+                event.preventDefault();
+                const productID = document.getElementById("editProductID").value;
+                const product = {
+                    name: document.getElementById("editName").value.trim(),
+                    category: document.getElementById("editCategory").value,
+                    description: document.getElementById("editDescription").value.trim(),
+                    price: Number(document.getElementById("editPrice").value),
+                    quantity: Number(document.getElementById("editQuantity").value)
+                };
+
+                const xhttp = new XMLHttpRequest();
+
+                xhttp.onreadystatechange = function(){
+                    
+                    if(this.readyState == 4){
+                        const message = document.getElementById("updateMessage");
+
+                        if(this.status == 200){
+                            cancelEdit();
+                            message.textContent = "Product updated successfully!";
+                            message.style.colour = "green";
+                            
+                            //refresh the inventory table
+                            loadProducts();
+
+                        }else if (this.status == 400){
+                            message.textContent = "Invalid Product information";
+                            message.style.colour = "red";
+                        }else if (this.status == 404){
+                            message.textContent = "Product not Found";
+                            message.style.colour = "red";
+                        }else {
+                            message.textContent = "Error updating product";
+                            message.style.colour = "red";
+                        }
+                    }
+                };
+
+                xhttp.open(
+                    "PUT","/api/products/" + encodeURIComponent(productID), true
+                );
+
+                xhttp.setRequestHeader("Content-Type", "application/json");
+                xhttp.send(JSON.stringify(product));
+
+            };
+
+            function deleteProduct(productID){
+                if (!confirm("Are you sure you want to delete this product")){
+                    return;
+                }
+
+                const xhttp = new XMLHttpRequest();
+                xhttp.onreadystatechange = function(){
+                    if (this.readyState == 4){
+                        if (this.status == 200){
+                            alert("Product deleted sucessfully!");
+                            loadProducts();
+                        }else {
+                            alert("Error deleting product.");
+
+                        }
+                    }
+                };
+
+                xhttp.open("DELETE", "/api/products/" + productID, true);
+                xhttp.send();
+            }
+
+            loadProducts();
+
+        </script>
+
+    </body>
+
+</html>

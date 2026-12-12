@@ -1,0 +1,316 @@
+/*
+    CSS reused and adapted from previous projects i have worked on & W3school for new colour choices
+*/
+
+/* Makes padding and borders count inside an elements width*/
+
+*{ box-sizing: border-box;}
+
+/* homepage images*/
+
+.home-images{
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 30px 0;
+}
+
+.home-images img{
+    width: 50%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+/* for the whole webpage */
+
+body{
+	margin: 0;
+	padding:0 20px 40px;
+	font-family: Arial,Helvetica, sans-serif;
+	line-height: 1.6;
+	color:hsl(184, 94%, 18%);
+	background: linear-gradient(to bottom,#FFF0F5 ,#FAFAD2);
+    min-height: 100vh;
+    background-repeat: no-repeat;/* allows the gradient to run smooth rather than blocky*/
+}
+main{
+	max-width: 1100px;
+	margin: 30px auto;
+	padding:30px;
+	background-color: white;
+	border-radius: 15px;
+	box-shadow: 0 5px 15px rgba(0,0,0,0.10);
+}
+/* navigation bar*/
+
+nav{
+	max-width: 1000px; 
+	margin: 20px auto; 
+	padding: 15px; 
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 10px; 
+	background-color: hsl(184, 55%, 51%); 
+	border-radius: 12px;
+}
+
+/* navigation links*/
+
+nav a {
+	padding: 10px 16px;
+	color: hsl(184, 94%, 18%); 
+	background-color: white; 
+	text-decoration: none;
+	font-weight: bold; 
+	border-radius: 8px;
+    border-color: hsl(184, 55%, 51%);
+}
+
+/* changes navigation links when the mouse is over them */
+
+nav a:hover {
+	color:hsl(184, 94%, 18%);
+	background-color: #FAFAD2;
+}
+/* headings*/
+
+h1,h2,h3 {color: hsl(184, 94%, 18%);}
+
+h1 {
+	margin-top: 30px; 
+	text-align: center; 
+	font-size: 42px;
+}
+
+h2 {
+	margin-top: 30px; 
+	padding-bottom: 8px;
+	border-bottom: 3px solid hsl(184, 94%, 18%);
+}
+
+h3{
+	margin-top: 25px;
+}
+
+/*paragraphs*/
+
+P {
+	margin-bottom: 18px;
+}
+
+.subtitle{
+    text-align: center;
+}
+
+
+/* table design */
+
+.table-container{
+    width: 100%;
+    margin: 25px 0;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th,
+td {
+    padding: 13px;
+    border: 1px solid #dddddd;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    color: white;
+    background-color:hsl(184, 94%, 18%);
+}
+tbody tr :hover{
+    background-color: #FFF0F5;
+}
+tbody tr :hover{
+    background-color: #FFE4E1;
+}
+/* button */
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    background-color: hsl(184, 55%, 51%);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover,
+button:focus {
+    color: hwb(0 0% 100%);
+    background-color: #c4709d;
+}
+
+.edit-button,.delete.button{
+    display: block;
+    width: 90px;
+    margin: 8px auto;
+    padding: 10px 12px;
+}
+
+.edit-button{
+    background-color: #20a014;
+    color: white;
+}
+.edit-button:hover {
+    background-color: #7ec278;
+    color: white;
+}
+.delete-button{
+    background-color: #ad0f0f;
+    color: white;
+}
+.delete-button:hover{
+    background-color: #d34d4d;
+    color: white;
+}
+
+/* product forms */
+
+form{
+    max-width: 720px;
+    margin: 25px auto;
+    padding: 28px;
+    background-color: #FFF0F5;
+    border: 1px solid #BC8F8F;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+}
+label{
+    display:block;
+    margin-bottom: 7px;
+    font-weight: bold;
+
+}
+input, select, textarea{
+    width :100%;
+    padding: 11px 12px;
+    border: 1px solid #BC8F8F;
+    border-radius: 7px;
+    background-color: white;
+}
+
+/* analytics dashboard*/ 
+.analytics-summary{
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.summary-card{
+    padding: 20px;
+    background-color: #FFF0F5;
+    border: 1px solid hsl(184, 55%, 51%);
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+}
+.summary-card p {
+    font-size: 36px;
+    font-weight: bold;
+}
+.chart-bar{
+    background-color: hsl(184, 55%, 51%);
+    height: 35px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+/* products by category chart */
+
+#categoryChart{
+    padding: 20px;
+    background-color: #FFF0F5;
+    border-radius: 15px;
+    border: 1px solid hsl(184, 55%, 51%);
+
+}
+#categoryChart p{
+    font-weight: bold;
+}
+.chart-bar:nth-child(2){
+    background-color: #f58ca3;
+}
+.chart-bar:nth-child(4){
+    background-color: #ac29b8;
+}
+.chart-bar:nth-child(6){
+    background-color: #aa0b7a;
+}
+/*responsive design*/
+
+@media (max-width: 768px) {
+    body {
+        padding: 0 12px 30px;
+    }
+
+    main {
+        margin: 20px auto;
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    nav a {
+        margin: 0;
+        text-align: center;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .analytics-summary{
+        grid-template-columns: 1fr;
+    }
+
+    form{
+        padding: 20px;
+    }
+
+    .home-images{
+        flex-direction: column;
+        align-items: center;
+    }
+    .home-images img{
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 29px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+}

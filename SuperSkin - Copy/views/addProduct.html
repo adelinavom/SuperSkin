@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SuperSkin- Add Product</title>
+        <meta name="viewport" content="width=device-width, intitial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <h1>Add Product</h1>
+
+        <nav>
+            <a href="/index">Home</a>
+            <a href="/inventory">Product Inventory</a>  
+            <a href="/analytics">Analytics Dashboard</a>
+        </nav>
+
+        <main>
+
+            <h2>
+                Add New Skincare Product
+            </h2>
+
+            <p>
+                Enter product information to update the inventory.
+            </p>
+
+            <form id="productForm">
+                <label for="productID">ProductID: </label>
+                <input type="text" id="productID" required>
+                <br><br>
+
+                <label for="productName">Product Name: </label>
+                <input type="text" id="name" required><br><br>
+
+                <label for="category"> Category: </label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Face Care">Face Care</option>
+                    <option value="Makeup">Makeup  </option>
+                    <option value="Beauty Care">Beauty Care</option>
+                </select>
+                <br><br>
+
+                <label for="description">Description: </label>
+                <textarea id="description" required></textarea>
+                <br><br>
+
+                <label for="price">Price (Euro): </label> 
+                <input type ="number" 
+                id="price" 
+                min="0" 
+                step="0.01" required><br><br>
+
+                <label for="quantity">Quantity: </label>
+                <input type ="number" id="quantity" min="0" step="1" required><br><br>
+            
+                <button type="submit"> Add Product</button>
+
+            </form>
+            <p id="message"></p>
+        
+            <!--required prevents submission of empty fields
+            type number provides numerical input
+            step - allows prices in cents
+            step allows price as whole number
+            triggers form submission
+            provides an area for siplaying feedback-->
+        </main>
+        <script>//creating the javascript functionality
+
+            document.getElementById("productForm").onsubmit = function(event){
+                event.preventDefault();
+                const product = {
+                    productID: document.getElementById("productID").value.trim(),
+                    name: document.getElementById("name").value.trim(),
+                    category: document.getElementById("category").value,
+                    description: document.getElementById("description").value.trim(),
+                    price: Number(document.getElementById("price").value),
+                    quantity: Number(document.getElementById("quantity").value)
+                };
+
+                console.log(product);
+                const xhttp = new XMLHttpRequest();
+                    xhttp.onreadystatechange = function(){
+
+                        if(this.readyState == 4){
+                            const message = document.getElementById("message");
+
+                            if(this.status == 201){
+                                message.textContent = "Product added successfully!";
+                                message.style.colour = "green";
+
+                                document.getElementById("productForm").reset();
+
+                            }else if (this.status == 409){
+                                message.textContent = "Product ID already exists.";
+                                message.style.colour = "red";
+                            }else if (this.status == 400){
+                                message.textContent = "Invalid product information";
+                                message.style.colour = "red";
+                            }else {
+                                message.textContent = "Error adding product";
+                                message.style.colour = "red";
+                            }
+                        }
+
+                    };
+
+                    xhttp.open("POST", "/api/products", true);
+                    xhttp.setRequestHeader("Content-Type", "application/json");
+                    xhttp.send(JSON.stringify(product));
+
+            };
+
+        </script>
+        <!-- comments on script
+        convert to numerical values
+        create the AJAX request
+        prevents the webpage from reloading
+        processes the server responses
+        send the information
+        converts the javascript object into json text-->
+        
+    </body>
+</html>

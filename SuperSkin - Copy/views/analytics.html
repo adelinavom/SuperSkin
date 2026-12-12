@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SuperSkin- Analytics Dashboard</title>
+        <meta name="viewport" content="width=device-width, intitial-scale=1.0">
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <h1>Analytics Dashboard</h1>
+
+        <nav>
+            <a href="/index">Home</a>
+            <a href="/addProduct">Add Products</a>  
+            <a href="/inventory">Product Inventory</a>
+        </nav>
+
+        <main>
+
+            <h2>
+            Analytics Overview
+            </h2>
+
+            <p>
+            View and Analyse skincare inventory data.
+            </p>
+
+            <!--Adding html structure for the data visualisation -->
+
+            <h2>Inventory Overview</h2>
+
+            <div class="analytics-summary">
+                <div class="summary-card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts"></p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Total Stock Units</h3>
+                    <p id="totalStock"></p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Product Categories</h3>
+                    <p id="totalCategories"></p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Out of Stock</h3>
+                    <p id="outOfStock"></p>
+                </div>
+
+            </div>
+
+            <h2>Products by Category</h2>
+            <div id="categoryChart"></div>
+            <p id="message"></p>
+
+            <!-- retrieving the product data-->
+        </main>
+        <script>
+            function loadAnalytics(){
+                const xhttp = new XMLHttpRequest();
+                xhttp.onreadystatechange = function(){
+                    if(this.readyState == 4){
+                        if(this.status == 200){
+                            const products = JSON.parse(this.responseText);
+                            displayAnalytics(products);
+                        }else {
+                            document.getElementById("message").textContent = "Error retrieving analytics.";
+
+                        }
+                    }
+                };
+
+                xhttp.open("GET", "/api/products", true);
+                xhttp.send();
+            }
+
+            //calculating the analytics
+
+            function displayAnalytics(products){
+
+                let totalStock =0;
+                let outOfStock =0;
+                let faceCare=0;
+                let makeup=0;
+                let beautyCare=0;
+                let totalCategories =0;
+
+                for (let i=0;i<products.length; i++){// for loop
+                    const product =products[i];
+                    totalStock += product.quantity;
+
+                    if (product.quantity ===0){
+                        outOfStock++;
+
+                    }
+                    if (product.category === "Face Care"){
+                        faceCare++;
+                    }else if(product.category === "Makeup"){
+                        makeup++;
+                    }else if (product.category=== "Beauty Care"){
+                        beautyCare++;
+                    }
+                }
+
+                if (faceCare > 0){
+                    totalCategories++;
+                }
+                if (makeup >0){
+                    totalCategories++;
+                }
+                if (beautyCare >0){
+                    totalCategories++;
+                }
+
+                document.getElementById("totalProducts").textContent= products.length;//no of product records
+                document.getElementById("totalStock").textContent= totalStock;//combined stock quantity
+                document.getElementById("totalCategories").textContent = totalCategories;//number of populated categories
+                document.getElementById("outOfStock").textContent =outOfStock;//products with xero quantity
+
+                displayChart(faceCare, makeup, beautyCare, products.length);
+            }
+
+            // creating the dynamic bar chart
+            function displayChart(faceCare, makeup, beautyCare, totalProducts){
+
+                const chart = document.getElementById("categoryChart");
+                chart.textContent="";
+                const categories =["Face Care", "Makeup", "Beauty Care"];
+                const counts = [faceCare, makeup, beautyCare];
+
+                for (let i=0; i< categories.length; i++){
+                    const label = document.createElement("p");
+                    label.textContent=categories[i] + ": " + counts[i];
+                    chart.appendChild(label);
+
+                    const bar = document.createElement("div");
+
+                    bar.className="chart-bar";
+
+                    if (totalProducts > 0){// the width needs to remain dynamic because it depends on the data retrieved from mongo
+                        bar.style.width = (counts[i]/totalProducts * 100) + "%";
+
+                    }else{
+                        bar.style.width = "0%";
+                    }
+
+                    chart.appendChild(bar);
+                }
+            }
+
+            loadAnalytics();
+
+        </script>
+        
+    </body>
+</html>
